@@ -847,6 +847,10 @@ banshee entity links [OPTIONS] [ENTITIES]...
     <p>Cannot be combined with <code>--small</code></p><dd></dd>
     <dt id="banshee-entity-links--skip-enrichment"><a href="#banshee-entity-links--skip-enrichment"><code>--skip-enrichment</code></a></dt><dd>
     <p>Skip running additional SOAR enrichment of linked IOCs</p><dd></dd>
+    <dt id="banshee-entity-links--csv"><a href="#banshee-entity-links--csv"><code>--csv</code></a></dt><dd>
+    <p>Output the linked IOCs as CSV instead of JSON</p>
+    <p>One row per linked IOC with a header row and the fixed columns <code>IOC</code>, <code>Risk Score</code>, <code>Link Source</code>, <code>Linked Entity ID</code>, <code>Linked Entity Name</code> and <code>Top Risk Rule</code>. <code>Top Risk Rule</code> is <code>N/A</code> when the IOC is not enriched. Non-IOC links are omitted</p>
+    <p>If combined with <code>--pretty</code>, <code>--pretty</code> takes precedence</p><dd></dd>
     <dt id="banshee-entity-links--pretty"><a href="#banshee-entity-links--pretty"><code>--pretty</code></a>,  <code>-p</code></dt><dd>
     <p>Pretty print the results in a human readable format</p>
     <p>Shows per-entity tables of linked IOCs, TTPs, malware and threat actors, each capped at 20 rows</p><dd></dd>
@@ -860,6 +864,9 @@ banshee entity links [OPTIONS] [ENTITIES]...
 banshee entity links BUl6R5r
 banshee entity links BUl6R5r -T -10d --small -p
 banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# Export linked IOCs as CSV
+banshee entity links BUl6R5r --csv > links.csv
 
 # Skip enrichment for faster results
 banshee entity links BUl6R5r --skip-enrichment
