@@ -23,7 +23,7 @@ from banshee.entity_match.constants import (
     MAX_ENRICHMENT_WORKERS,
     PRETTY_IOC_DISPLAY_CAP,
 )
-from banshee.entity_match.helpers import pretty_print_links
+from banshee.entity_match.helpers import csv_print_links, pretty_print_links
 
 
 def _sort_links_iocs(results: list, limit: int | None = None):
@@ -59,6 +59,7 @@ def search_links(
     per_entity_type: int,
     search_scope: str,
     skip_enrichment: bool,
+    csv: bool,
     pretty: bool,
 ):
     """Search for links between given entities."""
@@ -98,6 +99,9 @@ def search_links(
         for result in results:
             console.print(f'[bold]{result.entity.name} ({result.entity.id_})[/bold]')
             pretty_print_links(console, result, enriched)
+
+    elif csv:
+        csv_print_links(results, enriched)
 
     else:
         out = []

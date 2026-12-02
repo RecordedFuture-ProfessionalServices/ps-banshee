@@ -11,12 +11,23 @@
 # accessed from any third party API.                                                         #
 ##############################################################################################
 
+import csv
+import sys
 from urllib.parse import quote
 
 from rich.console import Console
 from rich.table import Table
 
 from .constants import INTEL_CARD_BASE, PRETTY_IOC_DISPLAY_CAP
+
+CSV_FIELDNAMES = [
+    'IOC',
+    'Risk Score',
+    'Link Source',
+    'Linked Entity ID',
+    'Linked Entity Name',
+    'Top Risk Rule',
+]
 
 
 def _intel_card_url(ioc) -> str:
@@ -88,3 +99,25 @@ def pretty_print_links(console: Console, result: dict, enrichment: dict):
             )
         console.print(tbl)
         console.print()
+
+
+def csv_print_links(links: list, enrichment: dict):
+    """Print the found links as a CSV file to the console."""
+    writer = csv.DictWriter(sys.stdout, fieldnames=CSV_FIELDNAMES)
+    writer.writeheader()
+    for result in links:
+        for ioc_type in result.iocs().values():
+            for ioc in ioc_type:
+                e = enrichment.get(ioc.name)
+                enriched = e and e.is_enriched and e.content
+                top_risk_rule = (enriched and e.content.risk.rule.most_critical) or 'N/A'
+                writer.writerow(
+                    {
+                        'IOC': ioc.name,
+                        'Risk Score': ioc.risk_score,
+                        'Link Source': ioc.source.title(),
+                        'Linked Entity ID': result.entity.id_,
+                        'Linked Entity Name': result.entity.name,
+                        'Top Risk Rule': top_risk_rule,
+                    }
+                )

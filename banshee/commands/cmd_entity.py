@@ -180,6 +180,14 @@ def links(
             show_default=False,
         ),
     ] = False,
+    csv: Annotated[
+        bool,
+        Option(
+            '--csv',
+            help='Return the links in a CSV file (printed to console)',
+            show_default=False,
+        ),
+    ] = False,
     pretty: OPT_PRETTY_PRINT = False,
 ):
 
@@ -208,5 +216,6 @@ def links(
         per_entity_type=per_entity_type,
         search_scope=scope,
         skip_enrichment=skip_enrichment,
+        csv=csv,
         pretty=pretty,
     )

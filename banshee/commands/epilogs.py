@@ -1041,6 +1041,8 @@ EPILOG_ENTITY_LINKS = """
 
 * banshee entity links BUl6R5r sIG7Rn -T -10d --large > ./links.json
 
+* banshee entity links sIG7Rn -e type:MalwareAnalysis --csv ./links.csv
+
 ## Input from Entity Search
 
 After the search command "jq" can be used to extract ID's:
