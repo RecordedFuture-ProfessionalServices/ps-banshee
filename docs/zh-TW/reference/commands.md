@@ -572,6 +572,7 @@ banshee entity [OPTIONS] COMMAND [ARGS]...
 <dl class="commands-reference">
     <dt><a href="#banshee-entity-lookup"><code>banshee entity lookup</code></a></dt><dd><p>依 ID 查詢實體</p></dd>
     <dt><a href="#banshee-entity-search"><code>banshee entity search</code></a></dt><dd><p>依名稱及／或類型搜尋實體</p></dd>
+    <dt><a href="#banshee-entity-links"><code>banshee entity links</code></a></dt><dd><p>搜尋並匯出與實體相關聯的 IOC</p></dd>
 </dl>
 
 ### banshee entity lookup
@@ -786,6 +787,96 @@ banshee entity search [OPTIONS] NAME
     <dt id="banshee-entity-search--help"><a href="#banshee-entity-search--help"><code>--help</code></a>, <code>-h</code></dt><dd>
     <p>顯示此命令的說明</p>
 </dl>
+
+### banshee entity links
+
+搜尋並匯出與實體相關聯的 IOC
+
+此命令擷取與一或多個實體相關聯的實體（IOC、偵測規則、惡意程式、TTP、威脅行為者）。實體 ID 為 Recorded Future 實體 ID（例如來自 [`banshee entity search`](#banshee-entity-search)），而非實體名稱。除非設定 [`--skip-enrichment`](#banshee-entity-links--skip-enrichment)，否則相關聯的 IOC 將透過 SOAR 進行豐富化。
+
+預設情況下，此命令將以 JSON 格式輸出結果。輸出為一個陣列，每個輸入實體對應一個物件，各物件包含所搜尋的 `entity` 及其 `links`。每個 link 均有 `enrichment` 欄位，存放相關聯 IOC 的 SOAR 豐富化資料；非 IOC link、未豐富化的 IOC 或略過豐富化時則為 `null`。若 SOAR 豐富化失敗，將在 stderr 輸出提示並略過豐富化。
+
+實體 ID 可作為以空白字元分隔的引數傳入，或透過 stdin 重新導向／管道傳入（每行一筆）。
+
+<h3 class="commands-reference">用法</h3>
+
+```
+banshee entity links [OPTIONS] [ENTITIES]...
+```
+
+<h3 class="commands-reference">引數</h3>
+
+<dl class="commands-reference">
+    <dt id="banshee-entity-links--entities"><a href="#banshee-entity-links--entities"><code>ENTITIES</code></a></dt><dd><p>一或多個以空白字元分隔的實體 ID</p></dd>
+</dl>
+
+<h3 class="commands-reference">選項</h3>
+
+<dl class="commands-reference">
+    <dt id="banshee-entity-links--type"><a href="#banshee-entity-links--type"><code>--type</code>, <code>-t</code></a> <i>entity-type</i></dt><dd>
+    <p>要回傳的實體類型</p>
+    <p>可重複指定以篩選不同的實體類型</p><dd></dd>
+    <dt id="banshee-entity-links--source"><a href="#banshee-entity-links--source"><code>--source</code>, <code>-s</code></a> <i>source</i></dt><dd>
+    <p>要回傳的 link 來源</p>
+    <p>支援的值：</p>
+    <ul>
+        <li><code>Technical</code></li>
+        <li><code>Insikt</code></li>
+    </ul> <dd></dd>
+    <dt id="banshee-entity-links--sections"><a href="#banshee-entity-links--sections"><code>--sections</code>, <code>-S</code></a> <i>section</i></dt><dd>
+    <p>依 link 類型篩選，例如 <code>'Indicators and Detection Rules'</code></p>
+    <p>可重複指定</p><dd></dd>
+    <dt id="banshee-entity-links--timeframe"><a href="#banshee-entity-links--timeframe"><code>--timeframe</code>, <code>-T</code></a> <i>timeframe</i></dt><dd>
+    <p>建立 link 的時間範圍，例如 <code>-1d</code></p>
+    <p>最大值為 <code>-90d</code></p><dd></dd>
+    <dt id="banshee-entity-links--events"><a href="#banshee-entity-links--events"><code>--events</code>, <code>-e</code></a> <i>event</i></dt><dd>
+    <p>依事件類型篩選，例如 <code>type:MalwareAnalysis</code></p>
+    <p>可重複指定</p><dd></dd>
+    <dt id="banshee-entity-links--connected-entities"><a href="#banshee-entity-links--connected-entities"><code>--connected-entities</code>, <code>-c</code></a> <i>entity-id</i></dt><dd>
+    <p>僅回傳同時與這些實體相關聯的實體</p>
+    <p>可重複指定</p><dd></dd>
+    <dt id="banshee-entity-links--limit"><a href="#banshee-entity-links--limit"><code>--limit</code>, <code>-l</code></a> <i>limit</i></dt><dd>
+    <p>限制每種類型回傳的實體數量</p>
+    <p>必須介於 1 至 1,000,000 之間</p><dd></dd>
+    <dt id="banshee-entity-links--small"><a href="#banshee-entity-links--small"><code>--small</code></a></dt><dd>
+    <p>每種事件類型搜尋 10 筆參考資料及 10 筆 Insikt Notes</p>
+    <p>不可與 <code>--large</code> 同時使用。若兩者均未指定，則使用中等範圍</p><dd></dd>
+    <dt id="banshee-entity-links--large"><a href="#banshee-entity-links--large"><code>--large</code></a></dt><dd>
+    <p>每種事件類型搜尋 100 筆參考資料及 500 筆 Insikt Notes</p>
+    <p>不可與 <code>--small</code> 同時使用</p><dd></dd>
+    <dt id="banshee-entity-links--skip-enrichment"><a href="#banshee-entity-links--skip-enrichment"><code>--skip-enrichment</code></a></dt><dd>
+    <p>略過對相關聯 IOC 執行額外的 SOAR 豐富化</p><dd></dd>
+    <dt id="banshee-entity-links--csv"><a href="#banshee-entity-links--csv"><code>--csv</code></a></dt><dd>
+    <p>以 CSV 格式輸出相關聯的 IOC，而非 JSON</p>
+    <p>每筆相關聯的 IOC 一行，含標題列及固定欄位 <code>IOC</code>、<code>Risk Score</code>、<code>Link Source</code>、<code>Linked Entity ID</code>、<code>Linked Entity Name</code> 和 <code>Top Risk Rule</code>。當 IOC 未經豐富化時，<code>Top Risk Rule</code> 為 <code>N/A</code>。非 IOC link 將省略</p>
+    <p>若與 <code>--pretty</code> 同時使用，<code>--pretty</code> 優先</p><dd></dd>
+    <dt id="banshee-entity-links--pretty"><a href="#banshee-entity-links--pretty"><code>--pretty</code></a>,  <code>-p</code></dt><dd>
+    <p>以人類可讀的格式美化輸出結果</p>
+    <p>以每個實體為單位顯示相關聯 IOC、TTP、惡意程式及威脅行為者的表格，每張表格最多顯示 20 筆</p><dd></dd>
+    <dt id="banshee-entity-links--help"><a href="#banshee-entity-links--help"><code>--help</code></a>, <code>-h</code></dt><dd>
+    <p>顯示此命令的說明</p>
+</dl>
+
+<h3 class="commands-reference">範例</h3>
+
+<pre><code class="language-bash">
+banshee entity links BUl6R5r
+banshee entity links BUl6R5r -T -10d --small -p
+banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# Export linked IOCs as CSV
+banshee entity links BUl6R5r --csv > links.csv
+
+# Skip enrichment for faster results
+banshee entity links BUl6R5r --skip-enrichment
+
+# Entity IDs from a file or pipe
+banshee entity links -T -1d < link_entities.txt
+cat link_entities.txt | banshee entity links -T -1d --large > links_out.json
+
+# Find an entity ID first, then search its links
+banshee entity search wannacry -t Malware -l 1 | jq -r '.[].id' | banshee entity links --small
+</code></pre>
 
 
 ## banshee email
@@ -1090,7 +1181,7 @@ banshee ioc bulk-lookup vulnerability CVE-2021-22204 CVE-2016-4557 | jq '[.[] | 
 
 ### banshee ioc search
 
-搜尋 Classic Alerts。
+搜尋 IOC。
 
 預設情況下，此命令將以 JSON 格式輸出結果。
 
@@ -2622,7 +2713,7 @@ banshee sandbox download 260501-h4p7laawme -d ./samples
 banshee sandbox download id1 id2 id3 -d ./samples --yes -w 4
 echo 'id1 id2 id3' | banshee sandbox download -d ./samples --yes
 
-# 解壓縮
+# Extract
 7z x -pinfected ./samples/260501-h4p7laawme.zip
 </code></pre>
 
@@ -2864,10 +2955,10 @@ banshee sandbox profile get w7-long | jq '.tags'
 <p>標籤定義設定檔的作業系統與環境。地區設定標籤必須搭配至少一個 <code>os</code> 標籤使用。</p>
 
 <pre><code class="language-bash">
-# 僅指定作業系統
+# OS only
 banshee sandbox profile create -n my-profile -T os:windows10-2004-x64
 
-# 指定作業系統 + 地區設定
+# OS + locale
 banshee sandbox profile create -n my-profile -T os:windows10-2004-x64 -T locale:en-us
 </code></pre>
 

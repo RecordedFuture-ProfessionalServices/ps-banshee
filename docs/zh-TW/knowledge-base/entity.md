@@ -82,18 +82,24 @@ banshee entity search wannacry | jq '[.[] | {(.id): .name}] | add'
 | `--small` | | | 每種事件類型搜尋 10 筆參考資料及 10 筆 Insikt Notes |
 | `--large` | | | 每種事件類型搜尋 100 筆參考資料及 500 筆 Insikt Notes |
 | `--skip-enrichment` | | | 略過已關聯 IOC 的額外豐富化處理 |
+| `--csv` | | JSON | 以 CSV 格式（固定欄位組合）輸出已關聯 IOC，取代 JSON 輸出 |
 | `--pretty` | `-p` | | 格式化輸出 |
 
-`--small` 與 `--large` 互斥；若兩者均未指定，則使用中等範圍。
+`--small` 與 `--large` 互斥；若兩者均未指定，則使用中等範圍。若同時指定 `--pretty` 與 `--csv`，則 `--pretty` 優先。
 
 **回應結構：** 回傳 JSON 陣列，每個輸入實體對應一個物件。每個物件包含所查詢的 `entity` 及其 `links`。每筆關聯均帶有 `enrichment` 欄位，存放已關聯 IOC 的 SOAR 豐富化結果；若為非 IOC 關聯、未豐富化的 IOC，或使用 `--skip-enrichment` 時，則為 `null`。若 SOAR 豐富化失敗，將於 stderr 輸出提示訊息並略過豐富化處理。
 
 格式化輸出（列印至 stderr）會以每個實體為單位，顯示已關聯 IOC（含風險分數、最高風險規則及情報卡連結）、TTP、惡意軟體及威脅行為者的表格，每張表格最多顯示 20 列。格式化模式下的 IOC 豐富化同樣限制為每種類型最多 20 筆。
 
+**回應結構（`--csv`）：** CSV 輸出至 stdout，包含標頭列及每筆已關聯 IOC 各一列，欄位固定如下：`IOC`、`Risk Score`、`Link Source`、`Linked Entity ID`、`Linked Entity Name`、`Top Risk Rule`。`Top Risk Rule` 為 SOAR 豐富化結果中最嚴重的風險規則；若 IOC 未經豐富化或使用 `--skip-enrichment`，則顯示 `N/A`。僅包含 IOC 關聯，其他關聯類型（TTP、惡意軟體、威脅行為者）不予列入。若無任何關聯，則僅輸出標頭列。
+
 ```bash
 banshee entity links BUl6R5r
 banshee entity links BUl6R5r -T -10d --small -p
 banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# Export linked IOCs as CSV
+banshee entity links BUl6R5r --csv > links.csv
 
 # Skip enrichment for faster results
 banshee entity links BUl6R5r --skip-enrichment

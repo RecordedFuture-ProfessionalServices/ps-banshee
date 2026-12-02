@@ -82,18 +82,24 @@ banshee entity search wannacry | jq '[.[] | {(.id): .name}] | add'
 | `--small` | | | 이벤트 유형별로 참조 10건 및 Insikt Note 10건 검색 |
 | `--large` | | | 이벤트 유형별로 참조 100건 및 Insikt Note 500건 검색 |
 | `--skip-enrichment` | | | 연결된 IOC의 추가 보강 건너뜀 |
+| `--csv` | | JSON | 연결된 IOC를 JSON 대신 CSV(고정 컬럼 세트)로 출력 |
 | `--pretty` | `-p` | | 보기 좋게 출력 |
 
-`--small`과 `--large`는 상호 배타적이며, 둘 다 지정하지 않으면 중간 범위가 사용됩니다.
+`--small`과 `--large`는 상호 배타적이며, 둘 다 지정하지 않으면 중간 범위가 사용됩니다. `--pretty`와 `--csv`를 모두 지정한 경우 `--pretty`가 우선 적용됩니다.
 
 **응답 형태:** 입력 엔터티당 하나의 객체를 포함하는 JSON 배열을 반환합니다. 각 객체에는 검색된 `entity`와 해당 `links`가 포함됩니다. 각 링크에는 연결된 IOC에 대한 SOAR 보강 결과를 담는 `enrichment` 필드가 포함되며, IOC가 아닌 링크, 보강되지 않은 IOC, 또는 `--skip-enrichment` 사용 시에는 `null`이 설정됩니다. SOAR 보강에 실패한 경우 stderr에 메시지가 출력되고 보강은 건너뜁니다.
 
 보기 좋게 출력(pretty output)할 경우(stderr에 출력), 엔터티별로 연결된 IOC(위험 점수, 주요 위험 규칙 및 인텔리전스 카드 링크 포함), TTP, 멀웨어, 위협 행위자의 테이블이 표시되며, 각 테이블은 최대 20행으로 제한됩니다. pretty 모드에서의 IOC 보강 역시 유형별 최대 20개의 IOC로 제한됩니다.
 
+**응답 형태 (`--csv`):** 헤더 행과 연결된 IOC당 한 행씩 포함하는 CSV가 stdout으로 출력되며, 고정 컬럼은 다음과 같습니다: `IOC`, `Risk Score`, `Link Source`, `Linked Entity ID`, `Linked Entity Name`, `Top Risk Rule`. `Top Risk Rule`은 SOAR 보강에서 가장 심각한 위험 규칙이며, IOC가 보강되지 않았거나 `--skip-enrichment`가 사용된 경우에는 `N/A`로 표시됩니다. IOC 링크만 포함되며, 다른 링크 유형(TTP, 멀웨어, 위협 행위자)은 제외됩니다. 링크가 없는 경우 헤더 행만 출력됩니다.
+
 ```bash
 banshee entity links BUl6R5r
 banshee entity links BUl6R5r -T -10d --small -p
 banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# Export linked IOCs as CSV
+banshee entity links BUl6R5r --csv > links.csv
 
 # Skip enrichment for faster results
 banshee entity links BUl6R5r --skip-enrichment
@@ -105,3 +111,6 @@ cat link_entities.txt | banshee entity links -T -1d --large > links_out.json
 # Find an entity ID first, then search its links
 banshee entity search wannacry -t Malware -l 1 | jq -r '.[].id' | banshee entity links --small
 ```
+
+
+---

@@ -1,5 +1,10 @@
 # 發行歷程
 
+## 1.9.0 - 2026-12-03
+
+### 新增
+- 新增 [`entity links`](reference/commands.md#banshee-entity-links) 指令，用於擷取並豐富化指定實體的相關連結。
+
 ## 1.8.0 - 2026-10-29
 
 ### 新增
