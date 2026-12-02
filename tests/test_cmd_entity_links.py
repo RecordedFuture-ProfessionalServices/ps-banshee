@@ -31,6 +31,7 @@ _DEFAULTS = {
     'per_entity_type': None,
     'search_scope': 'medium',
     'skip_enrichment': False,
+    'csv': False,
     'pretty': False,
 }
 
@@ -111,6 +112,12 @@ class TestCmdLinksSearch:
         mock_search.assert_called_once_with(
             **{**_DEFAULTS, 'entities': ['I60vfZ'], 'skip_enrichment': True}
         )
+
+    @patch('banshee.commands.cmd_entity.search_links')
+    def test_search_csv(self, mock_search):
+        result = runner.invoke(app, ['links', 'I60vfZ', '--csv'])
+        assert result.exit_code == 0
+        mock_search.assert_called_once_with(**{**_DEFAULTS, 'entities': ['I60vfZ'], 'csv': True})
 
     @patch('banshee.commands.cmd_entity.search_links')
     def test_search_min_limit(self, mock_search):
@@ -201,4 +208,5 @@ class TestCmdLinksSearch:
         assert '--small' in result.output
         assert '--large' in result.output
         assert '--skip-enrichment' in result.output
+        assert '--csv' in result.output
         assert '--pretty' in result.output

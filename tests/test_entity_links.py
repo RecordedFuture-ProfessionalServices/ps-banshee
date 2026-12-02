@@ -22,7 +22,7 @@ from banshee.entity_match.links import _enrich_linked_iocs, _sort_links_iocs, se
 _PATCH_LINK_MGR = patch('banshee.entity_match.links.LinksMgr')
 _PATCH_LINK_SORT = patch('banshee.entity_match.links._sort_links_iocs')
 _PATCH_SOAR_MGR = patch('banshee.entity_match.links.SoarMgr')
-_PATCH_PRINT_SEARCH = patch('banshee.entity_match.links._print_search')
+_PATCH_PRETTY_PRINT = patch('banshee.entity_match.links.pretty_print_links')
 _PATCH_PRINT_JSON = patch('banshee.entity_match.links.print_json')
 _PATCH_ENRICH = patch('banshee.entity_match.links._enrich_linked_iocs')
 
@@ -37,6 +37,7 @@ _ARGS = {
     'per_entity_type': 1,
     'search_scope': 'Medium',
     'skip_enrichment': False,
+    'csv': False,
     'pretty': False,
 }
 
@@ -51,6 +52,7 @@ _ARGS_NO_FILTER = {
     'per_entity_type': None,
     'search_scope': 'Medium',
     'skip_enrichment': False,
+    'csv': False,
     'pretty': False,
 }
 
@@ -213,7 +215,7 @@ def test_no_iocs_no_enrichment(mock_soar, mock_sort, mock_links):
 
 
 # ----- search_links: output -----
-@_PATCH_PRINT_SEARCH
+@_PATCH_PRETTY_PRINT
 @_PATCH_LINK_MGR
 def test_pretty_prints_each_result(mock_links, mock_print_search):
     mock_links.return_value.search.return_value = [_mock_link_result(), _mock_link_result()]
