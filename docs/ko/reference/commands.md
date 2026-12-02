@@ -847,6 +847,10 @@ banshee entity links [OPTIONS] [ENTITIES]...
     <p><code>--small</code>과 함께 사용할 수 없습니다.</p><dd></dd>
     <dt id="banshee-entity-links--skip-enrichment"><a href="#banshee-entity-links--skip-enrichment"><code>--skip-enrichment</code></a></dt><dd>
     <p>연결된 IOC에 대한 추가 SOAR 보강을 건너뜁니다.</p><dd></dd>
+    <dt id="banshee-entity-links--csv"><a href="#banshee-entity-links--csv"><code>--csv</code></a></dt><dd>
+    <p>연결된 IOC를 JSON 대신 CSV로 출력합니다.</p>
+    <p>헤더 행과 고정 열(<code>IOC</code>, <code>Risk Score</code>, <code>Link Source</code>, <code>Linked Entity ID</code>, <code>Linked Entity Name</code>, <code>Top Risk Rule</code>)을 포함하여 연결된 IOC당 한 행씩 출력합니다. IOC가 보강되지 않은 경우 <code>Top Risk Rule</code>은 <code>N/A</code>입니다. 비 IOC 링크는 제외됩니다.</p>
+    <p><code>--pretty</code>와 함께 사용하면 <code>--pretty</code>가 우선됩니다.</p><dd></dd>
     <dt id="banshee-entity-links--pretty"><a href="#banshee-entity-links--pretty"><code>--pretty</code></a>,  <code>-p</code></dt><dd>
     <p>결과를 사람이 읽기 쉬운 형식으로 보기 좋게 출력</p>
     <p>엔티티별로 연결된 IOC, TTP, 악성코드, 위협 행위자 테이블을 각 20행까지 표시합니다.</p><dd></dd>
@@ -860,6 +864,9 @@ banshee entity links [OPTIONS] [ENTITIES]...
 banshee entity links BUl6R5r
 banshee entity links BUl6R5r -T -10d --small -p
 banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# 연결된 IOC를 CSV로 내보내기
+banshee entity links BUl6R5r --csv > links.csv
 
 # 더 빠른 결과를 위해 보강 건너뛰기
 banshee entity links BUl6R5r --skip-enrichment

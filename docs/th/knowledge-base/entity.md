@@ -82,18 +82,24 @@ Entity ID สามารถส่งเป็นอาร์กิวเมน�
 | `--small` | | | ค้นหา 10 references และ 10 Insikt Notes ต่อประเภทเหตุการณ์ |
 | `--large` | | | ค้นหา 100 references และ 500 Insikt Notes ต่อประเภทเหตุการณ์ |
 | `--skip-enrichment` | | | ข้ามการเสริมข้อมูลเพิ่มเติมของ IOC ที่เชื่อมโยง |
+| `--csv` | | JSON | แสดงผล IOC ที่เชื่อมโยงเป็น CSV (ชุดคอลัมน์คงที่) แทน JSON |
 | `--pretty` | `-p` | | แสดงผลแบบจัดรูปแบบ |
 
-`--small` และ `--large` ใช้ร่วมกันไม่ได้ หากไม่ระบุตัวเลือกใดเลย จะใช้ขอบเขตขนาดกลาง
+`--small` และ `--large` ใช้ร่วมกันไม่ได้ หากไม่ระบุตัวเลือกใดเลย จะใช้ขอบเขตขนาดกลาง หากระบุทั้ง `--pretty` และ `--csv` พร้อมกัน `--pretty` จะมีความสำคัญกว่า
 
 **รูปแบบการตอบกลับ:** คืนค่าอาร์เรย์ JSON โดยมีหนึ่งออบเจกต์ต่อ entity ที่ส่งเข้ามา แต่ละออบเจกต์ประกอบด้วย `entity` ที่ค้นหาและ `links` ของ entity นั้น แต่ละลิงก์มีฟิลด์ `enrichment` ซึ่งเก็บข้อมูลการเสริมจาก SOAR สำหรับ IOC ที่เชื่อมโยง หรือ `null` สำหรับลิงก์ที่ไม่ใช่ IOC, IOC ที่ไม่ได้รับการเสริมข้อมูล หรือเมื่อใช้ `--skip-enrichment` หากการเสริมข้อมูลจาก SOAR ล้มเหลว จะมีข้อความแจ้งเตือนแสดงที่ stderr และการเสริมข้อมูลจะถูกข้ามไป
 
 เอาต์พุตแบบจัดรูปแบบ (แสดงที่ stderr) จะแสดงตารางต่อ entity ของ IOC ที่เชื่อมโยง (พร้อม risk score, risk rule อันดับต้น และลิงก์ไปยัง intelligence card), TTP, malware และ threat actor โดยแต่ละตารางมีจำนวนแถวสูงสุด 20 แถว การเสริมข้อมูล IOC ในโหมดแสดงผลแบบจัดรูปแบบจะจำกัดที่ 20 IOC ต่อประเภทเช่นกัน
 
+**รูปแบบการตอบกลับ (`--csv`):** CSV ที่แสดงผลที่ stdout โดยมีแถวส่วนหัวและหนึ่งแถวต่อ IOC ที่เชื่อมโยง ประกอบด้วยคอลัมน์คงที่ดังนี้: `IOC`, `Risk Score`, `Link Source`, `Linked Entity ID`, `Linked Entity Name`, `Top Risk Rule` โดย `Top Risk Rule` คือ risk rule ที่วิกฤตที่สุดจากการเสริมข้อมูล SOAR หรือ `N/A` เมื่อ IOC ไม่ได้รับการเสริมข้อมูลหรือใช้ `--skip-enrichment` เอาต์พุตนี้รวมเฉพาะลิงก์ประเภท IOC เท่านั้น ประเภทลิงก์อื่น ๆ (TTP, malware, threat actor) จะถูกละเว้น เมื่อไม่มีลิงก์ใดเลย จะแสดงเฉพาะแถวส่วนหัว
+
 ```bash
 banshee entity links BUl6R5r
 banshee entity links BUl6R5r -T -10d --small -p
 banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# Export linked IOCs as CSV
+banshee entity links BUl6R5r --csv > links.csv
 
 # Skip enrichment for faster results
 banshee entity links BUl6R5r --skip-enrichment

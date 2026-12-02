@@ -225,7 +225,7 @@ banshee analyst-notes attachment [OPTIONS] [NOTE_IDS]...
 
 <dl class="commands-reference">
     <dt id="banshee-analyst-notes-attachment--output-dir"><a href="#banshee-analyst-notes-attachment--output-dir"><code>--output-dir</code></a>, <code>-d</code> <i>directory</i></dt><dd>
-    <p>Directory สำหรับบันทึก attachment ของ note (สร้างหากไม่มี)</p>
+    <p>directory สำหรับบันทึก attachment ของ note (สร้างหากไม่มี)</p>
     <p>option นี้จำเป็น</p><dd></dd>
     <dt id="banshee-analyst-notes-attachment--help"><a href="#banshee-analyst-notes-attachment--help"><code>--help</code></a>, <code>-h</code></dt><dd>
     <p>แสดงความช่วยเหลือสำหรับคำสั่งนี้</p>
@@ -573,6 +573,7 @@ banshee entity [OPTIONS] COMMAND [ARGS]...
 <dl class="commands-reference">
     <dt><a href="#banshee-entity-lookup"><code>banshee entity lookup</code></a></dt><dd><p>ดูข้อมูล entity ตาม ID</p></dd>
     <dt><a href="#banshee-entity-search"><code>banshee entity search</code></a></dt><dd><p>ค้นหา entity ตามชื่อและ/หรือประเภท</p></dd>
+    <dt><a href="#banshee-entity-links"><code>banshee entity links</code></a></dt><dd><p>ค้นหาและส่งออก IOC ที่เชื่อมโยงกับ entity</p></dd>
 </dl>
 
 ### banshee entity lookup
@@ -788,6 +789,96 @@ banshee entity search [OPTIONS] NAME
     <p>แสดงความช่วยเหลือสำหรับคำสั่งนี้</p>
 </dl>
 
+### banshee entity links
+
+ค้นหาและส่งออก IOC ที่เชื่อมโยงกับ entity
+
+ดึง entity ที่เชื่อมโยงกับ entity หนึ่งรายการหรือมากกว่า (IOC, detection rules, malware, TTP, threat actor) โดย Entity ID คือ Recorded Future entity ID (เช่น จาก [`banshee entity search`](#banshee-entity-search)) ไม่ใช่ชื่อ entity IOC ที่เชื่อมโยงจะถูกเสริมข้อมูลผ่าน SOAR เว้นแต่จะตั้งค่า [`--skip-enrichment`](#banshee-entity-links--skip-enrichment)
+
+โดยค่าเริ่มต้น คำสั่งจะแสดงผลลัพธ์ในรูปแบบ JSON โดย output เป็น array ที่มี object หนึ่งรายการต่อ entity input ซึ่งแต่ละรายการประกอบด้วย `entity` ที่ค้นหาและ `links` ของ entity นั้น แต่ละ link มีฟิลด์ `enrichment` ที่เก็บผล SOAR enrichment สำหรับ IOC ที่เชื่อมโยง หรือ `null` สำหรับ link ที่ไม่ใช่ IOC, IOC ที่ไม่ถูกเสริมข้อมูล หรือเมื่อข้ามการเสริมข้อมูล หาก SOAR enrichment ล้มเหลว จะแสดงข้อความแจ้งใน stderr และข้ามการเสริมข้อมูล
+
+Entity ID สามารถส่งเป็น argument ที่คั่นด้วยช่องว่าง หรือ pipe/redirect ทาง stdin (หนึ่ง ID ต่อบรรทัด)
+
+<h3 class="commands-reference">Usage</h3>
+
+```
+banshee entity links [OPTIONS] [ENTITIES]...
+```
+
+<h3 class="commands-reference">Arguments</h3>
+
+<dl class="commands-reference">
+    <dt id="banshee-entity-links--entities"><a href="#banshee-entity-links--entities"><code>ENTITIES</code></a></dt><dd><p>Entity ID หนึ่งรายการหรือมากกว่า คั่นด้วยช่องว่าง</p></dd>
+</dl>
+
+<h3 class="commands-reference">Options</h3>
+
+<dl class="commands-reference">
+    <dt id="banshee-entity-links--type"><a href="#banshee-entity-links--type"><code>--type</code>, <code>-t</code></a> <i>entity-type</i></dt><dd>
+    <p>ประเภทของ entity ที่จะส่งคืน</p>
+    <p>สามารถระบุได้หลายครั้งสำหรับประเภท entity ที่แตกต่างกัน</p><dd></dd>
+    <dt id="banshee-entity-links--source"><a href="#banshee-entity-links--source"><code>--source</code>, <code>-s</code></a> <i>source</i></dt><dd>
+    <p>แหล่งที่มาของ link ที่จะส่งคืน</p>
+    <p>ค่าที่รองรับ:</p>
+    <ul>
+        <li><code>Technical</code></li>
+        <li><code>Insikt</code></li>
+    </ul> <dd></dd>
+    <dt id="banshee-entity-links--sections"><a href="#banshee-entity-links--sections"><code>--sections</code>, <code>-S</code></a> <i>section</i></dt><dd>
+    <p>กรองตามประเภทของ link เช่น <code>'Indicators and Detection Rules'</code></p>
+    <p>สามารถระบุได้หลายครั้ง</p><dd></dd>
+    <dt id="banshee-entity-links--timeframe"><a href="#banshee-entity-links--timeframe"><code>--timeframe</code>, <code>-T</code></a> <i>timeframe</i></dt><dd>
+    <p>ช่วงเวลาที่ link ถูกสร้าง เช่น <code>-1d</code></p>
+    <p>ค่าสูงสุดคือ <code>-90d</code></p><dd></dd>
+    <dt id="banshee-entity-links--events"><a href="#banshee-entity-links--events"><code>--events</code>, <code>-e</code></a> <i>event</i></dt><dd>
+    <p>กรองตามประเภทของ event เช่น <code>type:MalwareAnalysis</code></p>
+    <p>สามารถระบุได้หลายครั้ง</p><dd></dd>
+    <dt id="banshee-entity-links--connected-entities"><a href="#banshee-entity-links--connected-entities"><code>--connected-entities</code>, <code>-c</code></a> <i>entity-id</i></dt><dd>
+    <p>ส่งคืนเฉพาะ entity ที่เชื่อมโยงกับ entity เหล่านี้ด้วย</p>
+    <p>สามารถระบุได้หลายครั้ง</p><dd></dd>
+    <dt id="banshee-entity-links--limit"><a href="#banshee-entity-links--limit"><code>--limit</code>, <code>-l</code></a> <i>limit</i></dt><dd>
+    <p>จำกัดจำนวน entity ที่จะส่งคืนต่อประเภท</p>
+    <p>ต้องอยู่ระหว่าง 1 ถึง 1,000,000</p><dd></dd>
+    <dt id="banshee-entity-links--small"><a href="#banshee-entity-links--small"><code>--small</code></a></dt><dd>
+    <p>ค้นหา 10 references และ 10 Insikt Notes ต่อประเภท event</p>
+    <p>ไม่สามารถใช้ร่วมกับ <code>--large</code> หากไม่ระบุ option ใด จะใช้ขอบเขตแบบกลาง</p><dd></dd>
+    <dt id="banshee-entity-links--large"><a href="#banshee-entity-links--large"><code>--large</code></a></dt><dd>
+    <p>ค้นหา 100 references และ 500 Insikt Notes ต่อประเภท event</p>
+    <p>ไม่สามารถใช้ร่วมกับ <code>--small</code></p><dd></dd>
+    <dt id="banshee-entity-links--skip-enrichment"><a href="#banshee-entity-links--skip-enrichment"><code>--skip-enrichment</code></a></dt><dd>
+    <p>ข้ามการเสริมข้อมูล SOAR เพิ่มเติมสำหรับ IOC ที่เชื่อมโยง</p><dd></dd>
+    <dt id="banshee-entity-links--csv"><a href="#banshee-entity-links--csv"><code>--csv</code></a></dt><dd>
+    <p>ส่งออก IOC ที่เชื่อมโยงเป็น CSV แทน JSON</p>
+    <p>หนึ่งแถวต่อ IOC ที่เชื่อมโยง พร้อมแถวหัวตารางและคอลัมน์ที่กำหนด: <code>IOC</code>, <code>Risk Score</code>, <code>Link Source</code>, <code>Linked Entity ID</code>, <code>Linked Entity Name</code> และ <code>Top Risk Rule</code> โดย <code>Top Risk Rule</code> จะเป็น <code>N/A</code> เมื่อ IOC ไม่ได้รับการเสริมข้อมูล link ที่ไม่ใช่ IOC จะถูกละเว้น</p>
+    <p>หากใช้ร่วมกับ <code>--pretty</code> จะให้ <code>--pretty</code> มีลำดับความสำคัญกว่า</p><dd></dd>
+    <dt id="banshee-entity-links--pretty"><a href="#banshee-entity-links--pretty"><code>--pretty</code></a>,  <code>-p</code></dt><dd>
+    <p>แสดงผลลัพธ์ในรูปแบบที่อ่านง่ายสำหรับมนุษย์</p>
+    <p>แสดงตาราง IOC ที่เชื่อมโยง, TTP, malware และ threat actor แยกตาม entity โดยจำกัดสูงสุด 20 แถวต่อตาราง</p><dd></dd>
+    <dt id="banshee-entity-links--help"><a href="#banshee-entity-links--help"><code>--help</code></a>, <code>-h</code></dt><dd>
+    <p>แสดงความช่วยเหลือสำหรับคำสั่งนี้</p>
+</dl>
+
+<h3 class="commands-reference">Examples</h3>
+
+<pre><code class="language-bash">
+banshee entity links BUl6R5r
+banshee entity links BUl6R5r -T -10d --small -p
+banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# ส่งออก IOC ที่เชื่อมโยงเป็น CSV
+banshee entity links BUl6R5r --csv > links.csv
+
+# ข้ามการเสริมข้อมูลเพื่อให้ได้ผลลัพธ์เร็วขึ้น
+banshee entity links BUl6R5r --skip-enrichment
+
+# Entity ID จากไฟล์หรือ pipe
+banshee entity links -T -1d < link_entities.txt
+cat link_entities.txt | banshee entity links -T -1d --large > links_out.json
+
+# ค้นหา entity ID ก่อน จากนั้นค้นหา link ของ entity นั้น
+banshee entity search wannacry -t Malware -l 1 | jq -r '.[].id' | banshee entity links --small
+</code></pre>
+
 
 ## banshee email
 
@@ -846,7 +937,7 @@ banshee email enrich [OPTIONS] FILE_PATH
 <h3 class="commands-reference">Arguments</h3>
 
 <dl class="commands-reference">
-    <dt id="banshee-email-enrich--file-path"><a href="#banshee-email-enrich--file-path"><code>FILE_PATH</code></a></dt><dd><p>Path ของไฟล์ EML ที่ต้องการเสริมข้อมูล</p></dd>
+    <dt id="banshee-email-enrich--file-path"><a href="#banshee-email-enrich--file-path"><code>FILE_PATH</code></a></dt><dd><p>path ของไฟล์ EML ที่ต้องการเสริมข้อมูล</p></dd>
 </dl>
 
 <h3 class="commands-reference">Options</h3>
@@ -884,7 +975,7 @@ banshee email extract-attachments [OPTIONS] FILE_PATH
 <h3 class="commands-reference">Arguments</h3>
 
 <dl class="commands-reference">
-    <dt id="banshee-email-extract-attachments--file-path"><a href="#banshee-email-extract-attachments--file-path"><code>FILE_PATH</code></a></dt><dd><p>Path ของไฟล์ EML ที่ต้องการแยก attachment</p></dd>
+    <dt id="banshee-email-extract-attachments--file-path"><a href="#banshee-email-extract-attachments--file-path"><code>FILE_PATH</code></a></dt><dd><p>path ของไฟล์ EML ที่ต้องการแยก attachment</p></dd>
 </dl>
 
 <h3 class="commands-reference">Options</h3>
@@ -2087,7 +2178,7 @@ banshee pcap enrich [OPTIONS] FILE_PATH
 <h3 class="commands-reference">Arguments</h3>
 
 <dl class="commands-reference">
-    <dt id="banshee-pcap-enrich--file-path"><a href="#banshee-pcap-enrich--file-path"><code>FILE_PATH</code></a></dt><dd><p>Path ของไฟล์ pcap ที่ต้องการเสริมข้อมูล</p></dd>
+    <dt id="banshee-pcap-enrich--file-path"><a href="#banshee-pcap-enrich--file-path"><code>FILE_PATH</code></a></dt><dd><p>path ของไฟล์ pcap ที่ต้องการเสริมข้อมูล</p></dd>
 </dl>
 
 <h3 class="commands-reference">Options</h3>
@@ -2152,7 +2243,7 @@ banshee risklist create [OPTIONS]
         <li><code>json</code> — JSON array ของรายการ risk list แบบเต็ม</li>
     </ul></dd>
     <dt id="banshee-risklist-create--output-path"><a href="#banshee-risklist-create--output-path"><code>--output-path</code></a>, <code>-o</code> <i>output-path</i></dt><dd>
-    <p>Path ของไฟล์ output รับ file path หรือ directory (ชื่อไฟล์จะสร้างอัตโนมัติเป็น <code>custom_risklist_{entity_type}.{ext}</code>) ค่าเริ่มต้นคือ directory ปัจจุบันพร้อมชื่อไฟล์ที่สร้างอัตโนมัติ<br>จำเป็นเมื่อใช้ <code>--fusion</code></p></dd>
+    <p>path ของไฟล์ output รับ file path หรือ directory (ชื่อไฟล์จะสร้างอัตโนมัติเป็น <code>custom_risklist_{entity_type}.{ext}</code>) ค่าเริ่มต้นคือ directory ปัจจุบันพร้อมชื่อไฟล์ที่สร้างอัตโนมัติ<br>จำเป็นเมื่อใช้ <code>--fusion</code></p></dd>
     <dt id="banshee-risklist-create--fusion"><a href="#banshee-risklist-create--fusion"><code>--fusion</code></a>, <code>-F</code></dt><dd>
     <p>อัปโหลดผลลัพธ์โดยตรงไปยัง Recorded Future Fusion โดยใช้ <code>--output-path</code> เป็น path ปลายทาง ไม่มีการเขียนไฟล์ local เมื่อตั้งค่า flag นี้</p></dd>
     <dt id="banshee-risklist-create--help"><a href="#banshee-risklist-create--help"><code>--help</code></a>, <code>-h</code></dt><dd>
@@ -2213,9 +2304,9 @@ banshee risklist fetch [OPTIONS]
     <dt id="banshee-risklist-fetch--list-name"><a href="#banshee-risklist-fetch--list-name"><code>--list-name</code></a>, <code>-l</code> <i>list-name</i></dt><dd>
     <p>ชื่อ risk list: <code>default</code>, <code>large</code> หรือชื่อ rule จาก <code>banshee ioc rules</code><br>จำเป็นเมื่อใช้ <code>--entity-type</code></p></dd>
     <dt id="banshee-risklist-fetch--custom-list-path"><a href="#banshee-risklist-fetch--custom-list-path"><code>--custom-list-path</code></a>, <code>-c</code> <i>custom-list-path</i></dt><dd>
-    <p>Path ไปยังไฟล์ risk list แบบกำหนดเอง ไม่สามารถใช้ร่วมกับ <code>--entity-type</code> หรือ <code>--list-name</code></p></dd>
+    <p>path ไปยังไฟล์ risk list แบบกำหนดเอง ไม่สามารถใช้ร่วมกับ <code>--entity-type</code> หรือ <code>--list-name</code></p></dd>
     <dt id="banshee-risklist-fetch--output-path"><a href="#banshee-risklist-fetch--output-path"><code>--output-path</code></a>, <code>-o</code> <i>output-path</i></dt><dd>
-    <p>Path ของไฟล์ output ค่าเริ่มต้นคือ directory ปัจจุบันพร้อมชื่อไฟล์ที่สร้างอัตโนมัติ</p></dd>
+    <p>path ของไฟล์ output ค่าเริ่มต้นคือ directory ปัจจุบันพร้อมชื่อไฟล์ที่สร้างอัตโนมัติ</p></dd>
     <dt id="banshee-risklist-fetch--as-json"><a href="#banshee-risklist-fetch--as-json"><code>--as-json</code></a>, <code>-j</code></dt><dd>
     <p>แปลง risk list เป็นรูปแบบ JSON สามารถใช้ได้เฉพาะกับ <code>--list-name</code> และ <code>--entity-type</code></p></dd>
     <dt id="banshee-risklist-fetch--help"><a href="#banshee-risklist-fetch--help"><code>--help</code></a>, <code>-h</code></dt><dd>
@@ -2261,7 +2352,7 @@ banshee risklist stat [OPTIONS]
     <dt id="banshee-risklist-stat--list-name"><a href="#banshee-risklist-stat--list-name"><code>--list-name</code></a>, <code>-l</code> <i>list-name</i></dt><dd>
     <p>ชื่อ risk list: <code>default</code>, <code>large</code> หรือชื่อ rule จาก <code>banshee ioc rules</code><br>จำเป็นเมื่อใช้ <code>--entity-type</code></p></dd>
     <dt id="banshee-risklist-stat--custom-list-path"><a href="#banshee-risklist-stat--custom-list-path"><code>--custom-list-path</code></a>, <code>-c</code> <i>custom-list-path</i></dt><dd>
-    <p>Path ไปยังไฟล์ risk list แบบกำหนดเอง ไม่สามารถใช้ร่วมกับ <code>--entity-type</code> หรือ <code>--list-name</code></p></dd>
+    <p>path ไปยังไฟล์ risk list แบบกำหนดเอง ไม่สามารถใช้ร่วมกับ <code>--entity-type</code> หรือ <code>--list-name</code></p></dd>
     <dt id="banshee-risklist-stat--pretty"><a href="#banshee-risklist-stat--pretty"><code>--pretty</code></a>, <code>-p</code></dt><dd>
     <p>แสดงผลลัพธ์ในรูปแบบที่อ่านง่ายสำหรับมนุษย์</p></dd>
     <dt id="banshee-risklist-stat--count"><a href="#banshee-risklist-stat--count"><code>--count</code></a>, <code>-C</code></dt><dd>
@@ -2606,7 +2697,7 @@ banshee sandbox download [OPTIONS] [SAMPLE_IDS]...
 
 <dl class="commands-reference">
     <dt id="banshee-sandbox-download--output-dir"><a href="#banshee-sandbox-download--output-dir"><code>--output-dir</code></a>, <code>-d</code> <i>DIR</i></dt><dd>
-    <p>Directory สำหรับบันทึก encrypted zip archive (สร้างหากไม่มี) จำเป็น</p></dd>
+    <p>directory สำหรับบันทึก encrypted zip archive (สร้างหากไม่มี) จำเป็น</p></dd>
     <dt id="banshee-sandbox-download--yes"><a href="#banshee-sandbox-download--yes"><code>--yes</code></a>, <code>-y</code></dt><dd>
     <p>ข้ามคำยืนยัน</p></dd>
     <dt id="banshee-sandbox-download--workers"><a href="#banshee-sandbox-download--workers"><code>--workers</code></a>, <code>-w</code> <i>N</i></dt><dd>

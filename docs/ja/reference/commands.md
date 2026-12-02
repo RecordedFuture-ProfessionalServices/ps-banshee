@@ -573,6 +573,7 @@ banshee entity [OPTIONS] COMMAND [ARGS]...
 <dl class="commands-reference">
     <dt><a href="#banshee-entity-lookup"><code>banshee entity lookup</code></a></dt><dd><p>ID でエンティティを参照する</p></dd>
     <dt><a href="#banshee-entity-search"><code>banshee entity search</code></a></dt><dd><p>名前やタイプでエンティティを検索する</p></dd>
+    <dt><a href="#banshee-entity-links"><code>banshee entity links</code></a></dt><dd><p>エンティティにリンクされた IOC を検索およびエクスポートする</p></dd>
 </dl>
 
 ### banshee entity lookup
@@ -787,6 +788,96 @@ banshee entity search [OPTIONS] NAME
     <dt id="banshee-entity-search--help"><a href="#banshee-entity-search--help"><code>--help</code></a>, <code>-h</code></dt><dd>
     <p>このコマンドのヘルプを表示する</p>
 </dl>
+
+### banshee entity links
+
+エンティティにリンクされた IOC を検索およびエクスポートします。
+
+1 件以上のエンティティにリンクされたエンティティ（IOC、検知ルール、マルウェア、TTP、脅威アクター）を取得します。エンティティ ID は Recorded Future のエンティティ ID（例えば [`banshee entity search`](#banshee-entity-search) で取得したもの）であり、エンティティ名ではありません。リンクされた IOC は [`--skip-enrichment`](#banshee-entity-links--skip-enrichment) を指定しない限り SOAR を通じてエンリッチされます。
+
+デフォルトでは、結果を JSON 形式で出力します。出力は入力エンティティごとに 1 オブジェクトを持つ配列で、各オブジェクトには検索した `entity` とその `links` が含まれます。各リンクには、リンクされた IOC の SOAR エンリッチメントを保持する `enrichment` フィールドがあります。非 IOC リンク、エンリッチされていない IOC、またはエンリッチメントをスキップした場合は `null` になります。SOAR エンリッチメントが失敗した場合は、標準エラーに記録してエンリッチメントをスキップします。
+
+エンティティ ID はスペース区切りの引数として渡すか、標準入力からパイプ / リダイレクトで渡すことができます（1 行に 1 件）。
+
+<h3 class="commands-reference">Usage</h3>
+
+```
+banshee entity links [OPTIONS] [ENTITIES]...
+```
+
+<h3 class="commands-reference">Arguments</h3>
+
+<dl class="commands-reference">
+    <dt id="banshee-entity-links--entities"><a href="#banshee-entity-links--entities"><code>ENTITIES</code></a></dt><dd><p>スペース区切りで指定する 1 件以上のエンティティ ID</p></dd>
+</dl>
+
+<h3 class="commands-reference">Options</h3>
+
+<dl class="commands-reference">
+    <dt id="banshee-entity-links--type"><a href="#banshee-entity-links--type"><code>--type</code>, <code>-t</code></a> <i>entity-type</i></dt><dd>
+    <p>返すエンティティのタイプ</p>
+    <p>異なるエンティティタイプに対して複数回指定できます</p><dd></dd>
+    <dt id="banshee-entity-links--source"><a href="#banshee-entity-links--source"><code>--source</code>, <code>-s</code></a> <i>source</i></dt><dd>
+    <p>返すリンクのソース</p>
+    <p>サポートされている値:</p>
+    <ul>
+        <li><code>Technical</code></li>
+        <li><code>Insikt</code></li>
+    </ul> <dd></dd>
+    <dt id="banshee-entity-links--sections"><a href="#banshee-entity-links--sections"><code>--sections</code>, <code>-S</code></a> <i>section</i></dt><dd>
+    <p>リンクのタイプでフィルタリングします。例: <code>'Indicators and Detection Rules'</code></p>
+    <p>複数回指定できます</p><dd></dd>
+    <dt id="banshee-entity-links--timeframe"><a href="#banshee-entity-links--timeframe"><code>--timeframe</code>, <code>-T</code></a> <i>timeframe</i></dt><dd>
+    <p>リンクが作成された期間。例: <code>-1d</code></p>
+    <p>最大は <code>-90d</code></p><dd></dd>
+    <dt id="banshee-entity-links--events"><a href="#banshee-entity-links--events"><code>--events</code>, <code>-e</code></a> <i>event</i></dt><dd>
+    <p>イベントのタイプでフィルタリングします。例: <code>type:MalwareAnalysis</code></p>
+    <p>複数回指定できます</p><dd></dd>
+    <dt id="banshee-entity-links--connected-entities"><a href="#banshee-entity-links--connected-entities"><code>--connected-entities</code>, <code>-c</code></a> <i>entity-id</i></dt><dd>
+    <p>指定したエンティティにも接続されているエンティティのみを返します</p>
+    <p>複数回指定できます</p><dd></dd>
+    <dt id="banshee-entity-links--limit"><a href="#banshee-entity-links--limit"><code>--limit</code>, <code>-l</code></a> <i>limit</i></dt><dd>
+    <p>タイプごとに返すエンティティ数を制限します</p>
+    <p>1〜1,000,000 の範囲で指定してください</p><dd></dd>
+    <dt id="banshee-entity-links--small"><a href="#banshee-entity-links--small"><code>--small</code></a></dt><dd>
+    <p>イベントタイプごとに 10 件の参照と 10 件の Insikt Notes を検索します</p>
+    <p><code>--large</code> と同時には使用できません。どちらも指定しない場合は中間スコープが使用されます</p><dd></dd>
+    <dt id="banshee-entity-links--large"><a href="#banshee-entity-links--large"><code>--large</code></a></dt><dd>
+    <p>イベントタイプごとに 100 件の参照と 500 件の Insikt Notes を検索します</p>
+    <p><code>--small</code> と同時には使用できません</p><dd></dd>
+    <dt id="banshee-entity-links--skip-enrichment"><a href="#banshee-entity-links--skip-enrichment"><code>--skip-enrichment</code></a></dt><dd>
+    <p>リンクされた IOC の追加 SOAR エンリッチメントをスキップします</p><dd></dd>
+    <dt id="banshee-entity-links--csv"><a href="#banshee-entity-links--csv"><code>--csv</code></a></dt><dd>
+    <p>リンクされた IOC を JSON ではなく CSV 形式で出力します</p>
+    <p>ヘッダー行付きで IOC ごとに 1 行を出力し、固定列 <code>IOC</code>、<code>Risk Score</code>、<code>Link Source</code>、<code>Linked Entity ID</code>、<code>Linked Entity Name</code>、<code>Top Risk Rule</code> を持ちます。IOC がエンリッチされていない場合、<code>Top Risk Rule</code> は <code>N/A</code> になります。非 IOC リンクは省略されます</p>
+    <p><code>--pretty</code> と組み合わせた場合、<code>--pretty</code> が優先されます</p><dd></dd>
+    <dt id="banshee-entity-links--pretty"><a href="#banshee-entity-links--pretty"><code>--pretty</code></a>,  <code>-p</code></dt><dd>
+    <p>人間が読みやすい形式で結果を整形して表示する</p>
+    <p>エンティティごとにリンクされた IOC、TTP、マルウェア、脅威アクターのテーブルを表示します（各テーブルは最大 20 行）</p><dd></dd>
+    <dt id="banshee-entity-links--help"><a href="#banshee-entity-links--help"><code>--help</code></a>, <code>-h</code></dt><dd>
+    <p>このコマンドのヘルプを表示する</p>
+</dl>
+
+<h3 class="commands-reference">Examples</h3>
+
+<pre><code class="language-bash">
+banshee entity links BUl6R5r
+banshee entity links BUl6R5r -T -10d --small -p
+banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# Export linked IOCs as CSV
+banshee entity links BUl6R5r --csv > links.csv
+
+# Skip enrichment for faster results
+banshee entity links BUl6R5r --skip-enrichment
+
+# Entity IDs from a file or pipe
+banshee entity links -T -1d < link_entities.txt
+cat link_entities.txt | banshee entity links -T -1d --large > links_out.json
+
+# Find an entity ID first, then search its links
+banshee entity search wannacry -t Malware -l 1 | jq -r '.[].id' | banshee entity links --small
+</code></pre>
 
 
 ## banshee email

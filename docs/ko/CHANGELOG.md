@@ -1,6 +1,6 @@
 # 릴리스 히스토리
 
-## 1.9.0 -
+## 1.9.0 - 2026-12-03
 
 ### Added
 - 특정 엔터티에 대한 링크를 가져오고 보강하는 새로운 [`entity links`](reference/commands.md#banshee-entity-links) 명령어를 추가하였습니다.
