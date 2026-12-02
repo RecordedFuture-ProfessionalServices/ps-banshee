@@ -82,18 +82,24 @@ Entity IDs can be passed as whitespace-separated arguments, or piped / redirecte
 | `--small` | | | Search 10 references and 10 Insikt Notes per event type |
 | `--large` | | | Search 100 references and 500 Insikt Notes per event type |
 | `--skip-enrichment` | | | Skip additional enrichment of linked IOCs |
+| `--csv` | | JSON | Output linked IOCs as CSV (fixed column set) instead of JSON |
 | `--pretty` | `-p` | | Pretty print |
 
-`--small` and `--large` are mutually exclusive; with neither, a medium scope is used.
+`--small` and `--large` are mutually exclusive; with neither, a medium scope is used. If `--pretty` and `--csv` are both given, `--pretty` takes precedence.
 
 **Response shape:** Returns a JSON array with one object per input entity. Each object contains the searched `entity` and its `links`. Each link carries an `enrichment` field holding the SOAR enrichment for linked IOCs, or `null` for non-IOC links, unenriched IOCs, or when `--skip-enrichment` is used. If SOAR enrichment fails, a note is printed to stderr and enrichment is skipped.
 
 Pretty output (printed to stderr) shows per-entity tables of linked IOCs (with risk score, top risk rule and intelligence card link), TTPs, malware and threat actors, each capped at 20 rows. IOC enrichment in pretty mode is likewise limited to 20 IOCs per type.
 
+**Response shape (`--csv`):** CSV printed to stdout with a header row and one row per linked IOC, with these fixed columns: `IOC`, `Risk Score`, `Link Source`, `Linked Entity ID`, `Linked Entity Name`, `Top Risk Rule`. `Top Risk Rule` is the most critical risk rule from SOAR enrichment, or `N/A` when the IOC is not enriched or `--skip-enrichment` is used. Only IOC links are included; other link types (TTPs, malware, threat actors) are omitted. When there are no links, only the header row is printed.
+
 ```bash
 banshee entity links BUl6R5r
 banshee entity links BUl6R5r -T -10d --small -p
 banshee entity links BUl6R5r sIG7Rn -T -10d --large > links.json
+
+# Export linked IOCs as CSV
+banshee entity links BUl6R5r --csv > links.csv
 
 # Skip enrichment for faster results
 banshee entity links BUl6R5r --skip-enrichment
