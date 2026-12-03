@@ -53,9 +53,16 @@ jobs:
         run: uv python install ${{ matrix.python_version }}
 
       - name: Set up venv
-        run: uv sync 
+        run: uv sync
+
+      - name: Stage Testing Files
+        run: |
+          mkdir -p /tmp/test_files
+          cp test_files/*.pcap test_files/*.pcapng /tmp/test_files
 
       - name: Run Unittests
+        env:
+          TEST_FILES_DIR: /tmp/test_files
         run: |
           uv run -p ${{ matrix.python_version}} pytest \
               --cov \
