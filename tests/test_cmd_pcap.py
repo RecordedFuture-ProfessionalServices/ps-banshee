@@ -1,4 +1,5 @@
 import json
+import os
 import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -13,7 +14,7 @@ from banshee.pcap_enrich.pcap_enrich import (
 
 runner = CliRunner()
 
-TEST_FILES = Path(__file__).parent.parent / 'test_files'
+TEST_FILES = Path(os.getenv('TEST_FILES_DIR', Path(__file__).parent.parent / 'test_files'))
 # Fixtures are trimmed to the first 200 packets — enough to cover IPv4, IPv6, and
 # DNS-with-A-records paths. Regenerate: `editcap -r <src>.pcap <dst>.pcap 1-200`.
 CAPTURES = [

@@ -1,5 +1,10 @@
 # 릴리스 히스토리
 
+## 1.8.0 - 2026-10-29
+
+### Added
+- Recorded Future Analyst Notes와 상호작용하는 새로운 [`analyst-notes`](reference/commands.md#banshee-analyst-notes) 명령어를 추가하였습니다.
+
 ## 1.7.0 - 2026-10-14
 
 ### Added
@@ -15,6 +20,7 @@
 
 ### Changed
 - `psengine` 의존성을 업그레이드하였습니다.
+
 
 ## 1.6.0 - 2026-09-15
 ### Added
