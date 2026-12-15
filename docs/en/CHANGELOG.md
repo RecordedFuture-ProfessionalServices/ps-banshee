@@ -5,6 +5,9 @@
 ### Added
 - New [`entity links`](reference/commands.md#banshee-entity-links) command to fetch and enrich links to a given entity.
 
+### Fixed
+- Fixed an issue in [`list entities`](reference/commands.md#banshee-list-entities) where pretty print would fail on some entities to print.
+
 ## 1.8.0 - 2026-10-29
 
 ### Added
