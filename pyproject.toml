@@ -3,7 +3,7 @@ name = "ps-banshee"
 version = "1.9.0"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10, <3.14"
+requires-python = ">=3.11, <3.14"
 description = "PS Banshee is a command line tool used to access Recorded Future Intelligence. PS Banshee is designed to get you working quickly with Recorded Future."
 authors = [
     { name = "Ernest Bartosevic" }

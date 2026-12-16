@@ -1,14 +1,22 @@
 # 릴리스 히스토리
 
-## 1.9.0 - 2026-12-03
+## 1.9.0 - 2026-12-17
 
 ### Added
 - 특정 엔터티에 대한 링크를 가져오고 보강하는 새로운 [`entity links`](reference/commands.md#banshee-entity-links) 명령어를 추가하였습니다.
+
+### Fixed
+- [`list entities`](reference/commands.md#banshee-list-entities)에서 일부 엔터티에 대해 pretty print가 실패하던 문제를 수정하였습니다.
+
+### Changed
+- Python 3.10 지원이 제거되었습니다.
+
 
 ## 1.8.0 - 2026-10-29
 
 ### Added
 - Recorded Future Analyst Notes와 상호작용하는 새로운 ['analyst-notes'](reference/commands.md#banshee-analyst-notes) 명령어를 추가하였습니다.
+
 
 ## 1.7.0 - 2026-10-14
 
@@ -31,10 +39,11 @@
 ### Added
 - EML 파일에서 첨부 파일을 추출하고, 비밀번호로 보호된 아카이브에 저장한 후 분석을 위해 Recorded Future Sandbox에 제출하는 새로운 ['email extract-attachments`](reference/commands.md#banshee-email-extract-attachments) 서브 명령어를 추가하였습니다.
 
+
 ## 1.5.0 - 2026-08-21
 
 ### Added
-- Recorded Future Sandbox와 상호작용하는 새로운 [`sandbox`](reference/commands.md#banshee-sandbox) 명령어를 추가하였습니다.
+- Recorded Future 샌드박스와 상호작용하는 새로운 [`sandbox`](reference/commands.md#banshee-sandbox) 명령어를 추가하였습니다.
 
 
 ## v.1.4.1 - 2026-07-13

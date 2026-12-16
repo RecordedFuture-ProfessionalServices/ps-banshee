@@ -1,14 +1,22 @@
 # 發行歷程
 
-## 1.9.0 - 2026-12-03
+## 1.9.0 - 2026-12-17
 
 ### 新增
 - 新增 [`entity links`](reference/commands.md#banshee-entity-links) 指令，用於擷取並豐富化指定實體的相關連結。
+
+### 修正
+- 修正 [`list entities`](reference/commands.md#banshee-list-entities) 中美化輸出在部分實體上失敗的問題。
+
+### 變更
+- 移除對 Python 3.10 的支援。
+
 
 ## 1.8.0 - 2026-10-29
 
 ### 新增
 - 新增 ['analyst-notes'](reference/commands.md#banshee-analyst-notes) 指令，用於與 Recorded Future Analyst Notes 互動。
+
 
 ## 1.7.0 - 2026-10-14
 
@@ -30,6 +38,7 @@
 ## 1.6.0 - 2026-09-15
 ### 新增
 - 新增 ['email extract-attachments`](reference/commands.md#banshee-email-extract-attachments) 子指令，可從 EML 檔案中擷取附件、儲存至受密碼保護的壓縮檔，並提交至 Recorded Future Sandbox 進行分析。
+
 
 ## 1.5.0 - 2026-08-21
 
