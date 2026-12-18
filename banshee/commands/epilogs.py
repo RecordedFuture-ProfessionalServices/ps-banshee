@@ -1031,3 +1031,41 @@ doc:BVMe5lk
 * banshee analyst-notes search -P -1d | banshee analyst-notes attachment -d $HOME/Documents/note_attachment
 
 """
+
+EPILOG_ENTITY_LINKS = """
+## Example Usage
+
+* banshee entity links BUl6R5r
+
+* banshee entity links BUl6R5r -T -10d --small -p
+
+* banshee entity links BUl6R5r sIG7Rn -T -10d --large > ./links.json
+
+* banshee entity links sIG7Rn -e type:MalwareAnalysis --csv ./links.csv
+
+## Input from Entity Search
+
+After the search command "jq" can be used to extract ID's:
+
+* banshee entity search wannacry -t Malware -l 1 | jq -r '.[].id' | banshee entity links --small
+
+## File / Stdin Input
+
+Pipe or redirect a newline-separated file of entity ID's (one per line):
+
+```
+
+> cat link_entities.txt
+
+BUl6R5r
+
+JLHNoH
+
+sIG7Rn
+
+```
+
+* banshee entity links -T -1d < link_entities.txt
+
+* cat link_entities.txt | banshee entity links -T -1d --large > ./links_out.json
+"""

@@ -1,9 +1,22 @@
 # Release History
 
+## 1.9.0 - 2026-12-17
+
+### Added
+- New [`entity links`](reference/commands.md#banshee-entity-links) command to fetch and enrich links to a given entity.
+
+### Fixed
+- Fixed an issue in [`list entities`](reference/commands.md#banshee-list-entities) where pretty print would fail on some entities to print.
+
+### Changed
+- Support for Python 3.10 Removed
+
+
 ## 1.8.0 - 2026-10-29
 
 ### Added
 - New ['analyst-notes'](reference/commands.md#banshee-analyst-notes) commands to interact with Recorded Future Analyst Notes.
+
 
 ## 1.7.0 - 2026-10-14
 
@@ -25,6 +38,7 @@
 ## 1.6.0 - 2026-09-15
 ### Added
 - New ['email extract-attachments`](reference/commands.md#banshee-email-extract-attachments) sub-command to extract attachments from EML files, save to a password protected archive and then submit to Recorded Future Sandbox for analysis.
+
 
 ## 1.5.0 - 2026-08-21
 

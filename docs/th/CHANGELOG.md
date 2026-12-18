@@ -1,9 +1,22 @@
 # ประวัติการเผยแพร่
 
+## 1.9.0 - 2026-12-17
+
+### เพิ่มใหม่
+- คำสั่ง [`entity links`](reference/commands.md#banshee-entity-links) ใหม่สำหรับดึงข้อมูลและ enrich ลิงก์ที่เชื่อมโยงกับ entity ที่ระบุ
+
+### แก้ไข
+- แก้ไขปัญหาใน [`list entities`](reference/commands.md#banshee-list-entities) ที่การแสดงผลแบบ pretty print จะล้มเหลวสำหรับ entity บางรายการ
+
+### เปลี่ยนแปลง
+- ยกเลิกการรองรับ Python 3.10
+
+
 ## 1.8.0 - 2026-10-29
 
 ### เพิ่มใหม่
 - คำสั่ง ['analyst-notes'](reference/commands.md#banshee-analyst-notes) ใหม่สำหรับโต้ตอบกับ Recorded Future Analyst Notes
+
 
 ## 1.7.0 - 2026-10-14
 
@@ -25,6 +38,7 @@
 ## 1.6.0 - 2026-09-15
 ### เพิ่มใหม่
 - คำสั่งย่อย ['email extract-attachments`](reference/commands.md#banshee-email-extract-attachments) ใหม่สำหรับแยกไฟล์แนบจากไฟล์ EML บันทึกลงในไฟล์เก็บถาวรที่ป้องกันด้วยรหัสผ่าน จากนั้นส่งไปยัง Recorded Future Sandbox เพื่อวิเคราะห์
+
 
 ## 1.5.0 - 2026-08-21
 

@@ -1,9 +1,22 @@
 # リリース履歴
 
+## 1.9.0 - 2026-12-17
+
+### 追加
+- 指定したエンティティへのリンクを取得・エンリッチするための新しい [`entity links`](reference/commands.md#banshee-entity-links) コマンドを追加。
+
+### 修正
+- [`list entities`](reference/commands.md#banshee-list-entities) において、一部のエンティティのプリティプリントが失敗する問題を修正。
+
+### 変更
+- Python 3.10 のサポートを削除。
+
+
 ## 1.8.0 - 2026-10-29
 
 ### 追加
 - Recorded Future Analyst Notes と連携するための新しい [`analyst-notes`](reference/commands.md#banshee-analyst-notes) コマンドを追加。
+
 
 ## 1.7.0 - 2026-10-14
 
@@ -25,6 +38,7 @@
 ## 1.6.0 - 2026-09-15
 ### 追加
 - EML ファイルから添付ファイルを抽出し、パスワード保護されたアーカイブに保存した後、Recorded Future Sandbox に分析のために送信するための新しい [`email extract-attachments`](reference/commands.md#banshee-email-extract-attachments) サブコマンドを追加。
+
 
 ## 1.5.0 - 2026-08-21
 

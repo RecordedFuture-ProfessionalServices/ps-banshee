@@ -62,8 +62,11 @@ def _pretty_print(entities: list[ListEntity]):
         print(format_line('Name', entity.entity.name))
         print(format_line('Type', entity.entity.type_))
         print(format_line('Added', format_time(entity.added)))
-        if entity.context:
-            print(format_line('Note', entity.context['annotation']))
+        if 'annotation' in entity.context:
+            print(format_line('Note', entity.context['annotation'])) if entity.context[
+                'annotation'
+            ] else None
+
         print()
     print()
     print(f'Total entities: {len(entities)}')
